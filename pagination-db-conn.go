@@ -71,31 +71,42 @@ func PaginateDataWithContextWithDbConn(ctx context.Context, db *sql.Conn, pagina
 	}
 
 	// build order by query
+	sortAllowList := paginator.SortableColumns
+	if len(sortAllowList) == 0 {
+		sortAllowList = fields
+	}
+
+	allowedCols := make(map[string]struct{}, len(sortAllowList))
+	for _, c := range sortAllowList {
+		allowedCols[strings.ToLower(strings.TrimSpace(c))] = struct{}{}
+	}
+
 	orderBy := ""
 
 	if len(search.Sort) > 0 {
-
-		parts := strings.Split(search.Sort, ",")
-
 		var orders []string
 
-		for _, p := range parts {
-
-			sortPrams := strings.Split(p, "|")
-
-			if len(sortPrams) == 2 {
-
-				column := sortPrams[0]
-				direction := sortPrams[1]
-				orders = append(orders, fmt.Sprintf("%s %s ", column, direction))
+		for _, p := range strings.Split(search.Sort, ",") {
+			sortParams := strings.Split(p, "|")
+			if len(sortParams) != 2 {
+				continue
 			}
 
+			col := strings.TrimSpace(sortParams[0])
+			if _, ok := allowedCols[strings.ToLower(col)]; !ok {
+				continue
+			}
+
+			dir := "ASC"
+			if strings.EqualFold(strings.TrimSpace(sortParams[1]), "desc") {
+				dir = "DESC"
+			}
+
+			orders = append(orders, fmt.Sprintf("%s %s", col, dir))
 		}
 
 		if len(orders) > 0 {
-
-			orderBy = fmt.Sprintf("ORDER BY %s ", strings.Join(orders, ","))
-
+			orderBy = "ORDER BY " + strings.Join(orders, ",")
 		}
 	}
 
@@ -256,31 +267,42 @@ func DownloadPaginatedDataWithContextWithDbConn(ctx context.Context, db *sql.Con
 	}
 
 	// build order by query
+	sortAllowList := paginator.SortableColumns
+	if len(sortAllowList) == 0 {
+		sortAllowList = fields
+	}
+
+	allowedCols := make(map[string]struct{}, len(sortAllowList))
+	for _, c := range sortAllowList {
+		allowedCols[strings.ToLower(strings.TrimSpace(c))] = struct{}{}
+	}
+
 	orderBy := ""
 
 	if len(search.Sort) > 0 {
-
-		parts := strings.Split(search.Sort, ",")
-
 		var orders []string
 
-		for _, p := range parts {
-
-			sortPrams := strings.Split(p, "|")
-
-			if len(sortPrams) == 2 {
-
-				column := sortPrams[0]
-				direction := sortPrams[1]
-				orders = append(orders, fmt.Sprintf("%s %s ", column, direction))
+		for _, p := range strings.Split(search.Sort, ",") {
+			sortParams := strings.Split(p, "|")
+			if len(sortParams) != 2 {
+				continue
 			}
 
+			col := strings.TrimSpace(sortParams[0])
+			if _, ok := allowedCols[strings.ToLower(col)]; !ok {
+				continue
+			}
+
+			dir := "ASC"
+			if strings.EqualFold(strings.TrimSpace(sortParams[1]), "desc") {
+				dir = "DESC"
+			}
+
+			orders = append(orders, fmt.Sprintf("%s %s", col, dir))
 		}
 
 		if len(orders) > 0 {
-
-			orderBy = fmt.Sprintf("ORDER BY %s ", strings.Join(orders, ","))
-
+			orderBy = "ORDER BY " + strings.Join(orders, ",")
 		}
 	}
 
@@ -416,31 +438,42 @@ func PaginateDataSlaveWithContextWithDbConn(ctx context.Context, dbSlave *sql.Co
 	}
 
 	// build order by query
+	sortAllowList := paginator.SortableColumns
+	if len(sortAllowList) == 0 {
+		sortAllowList = fields
+	}
+
+	allowedCols := make(map[string]struct{}, len(sortAllowList))
+	for _, c := range sortAllowList {
+		allowedCols[strings.ToLower(strings.TrimSpace(c))] = struct{}{}
+	}
+
 	orderBy := ""
 
 	if len(search.Sort) > 0 {
-
-		parts := strings.Split(search.Sort, ",")
-
 		var orders []string
 
-		for _, p := range parts {
-
-			sortPrams := strings.Split(p, "|")
-
-			if len(sortPrams) == 2 {
-
-				column := sortPrams[0]
-				direction := sortPrams[1]
-				orders = append(orders, fmt.Sprintf("%s %s ", column, direction))
+		for _, p := range strings.Split(search.Sort, ",") {
+			sortParams := strings.Split(p, "|")
+			if len(sortParams) != 2 {
+				continue
 			}
 
+			col := strings.TrimSpace(sortParams[0])
+			if _, ok := allowedCols[strings.ToLower(col)]; !ok {
+				continue
+			}
+
+			dir := "ASC"
+			if strings.EqualFold(strings.TrimSpace(sortParams[1]), "desc") {
+				dir = "DESC"
+			}
+
+			orders = append(orders, fmt.Sprintf("%s %s", col, dir))
 		}
 
 		if len(orders) > 0 {
-
-			orderBy = fmt.Sprintf("ORDER BY %s ", strings.Join(orders, ","))
-
+			orderBy = "ORDER BY " + strings.Join(orders, ",")
 		}
 	}
 
@@ -600,31 +633,42 @@ func DownloadPaginatedDataSlaveWithContextWithDbConn(ctx context.Context, dbSlav
 	}
 
 	// build order by query
+	sortAllowList := paginator.SortableColumns
+	if len(sortAllowList) == 0 {
+		sortAllowList = fields
+	}
+
+	allowedCols := make(map[string]struct{}, len(sortAllowList))
+	for _, c := range sortAllowList {
+		allowedCols[strings.ToLower(strings.TrimSpace(c))] = struct{}{}
+	}
+
 	orderBy := ""
 
 	if len(search.Sort) > 0 {
-
-		parts := strings.Split(search.Sort, ",")
-
 		var orders []string
 
-		for _, p := range parts {
-
-			sortPrams := strings.Split(p, "|")
-
-			if len(sortPrams) == 2 {
-
-				column := sortPrams[0]
-				direction := sortPrams[1]
-				orders = append(orders, fmt.Sprintf("%s %s ", column, direction))
+		for _, p := range strings.Split(search.Sort, ",") {
+			sortParams := strings.Split(p, "|")
+			if len(sortParams) != 2 {
+				continue
 			}
 
+			col := strings.TrimSpace(sortParams[0])
+			if _, ok := allowedCols[strings.ToLower(col)]; !ok {
+				continue
+			}
+
+			dir := "ASC"
+			if strings.EqualFold(strings.TrimSpace(sortParams[1]), "desc") {
+				dir = "DESC"
+			}
+
+			orders = append(orders, fmt.Sprintf("%s %s", col, dir))
 		}
 
 		if len(orders) > 0 {
-
-			orderBy = fmt.Sprintf("ORDER BY %s ", strings.Join(orders, ","))
-
+			orderBy = "ORDER BY " + strings.Join(orders, ",")
 		}
 	}
 

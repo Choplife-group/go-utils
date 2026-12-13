@@ -37,13 +37,11 @@ func HTTPPost(url string, headers map[string]string, payload interface{}) (httpS
 	logHeaders["Content-Type"] = "application/json"
 	logHeaders["Accept"] = "application/json"
 
-	if headers != nil {
+	for k, v := range headers {
 
-		for k, v := range headers {
+		req.Header.Set(k, v)
+		logHeaders[k] = v
 
-			req.Header.Set(k, v)
-			logHeaders[k] = v
-		}
 	}
 
 	resp, err := NewNetClient().Do(req)
@@ -90,13 +88,11 @@ func HTTPPostWithContext(ctx context.Context, url string, headers map[string]str
 	logHeaders["Content-Type"] = "application/json"
 	logHeaders["Accept"] = "application/json"
 
-	if headers != nil {
+	for k, v := range headers {
 
-		for k, v := range headers {
+		req.Header.Set(k, v)
+		logHeaders[k] = v
 
-			req.Header.Set(k, v)
-			logHeaders[k] = v
-		}
 	}
 
 	resp, err := NewNetClient().Do(req)
@@ -154,13 +150,11 @@ func HTTPGet(remoteURL string, headers map[string]string, payload map[string]str
 	logHeaders["Content-Type"] = "application/json"
 	logHeaders["Accept"] = "application/json"
 
-	if headers != nil {
+	for k, v := range headers {
 
-		for k, v := range headers {
+		req.Header.Set(k, v)
+		logHeaders[k] = v
 
-			req.Header.Set(k, v)
-			logHeaders[k] = v
-		}
 	}
 
 	resp, err := NewNetClient().Do(req)
@@ -219,13 +213,11 @@ func HTTPGetWithContext(ctx context.Context, remoteURL string, headers map[strin
 	logHeaders["Content-Type"] = "application/json"
 	logHeaders["Accept"] = "application/json"
 
-	if headers != nil {
+	for k, v := range headers {
 
-		for k, v := range headers {
+		req.Header.Set(k, v)
+		logHeaders[k] = v
 
-			req.Header.Set(k, v)
-			logHeaders[k] = v
-		}
 	}
 
 	resp, err := NewNetClient().Do(req)
@@ -254,13 +246,9 @@ func HTTPFormPost(endpoint string, headers map[string]string, payload map[string
 
 	var stringPayload []string
 
-	if payload != nil {
+	for key, value := range payload {
 
-		for key, value := range payload {
-
-			stringPayload = append(stringPayload, fmt.Sprintf("%s=%v", key, value))
-
-		}
+		stringPayload = append(stringPayload, fmt.Sprintf("%s=%v", key, value))
 
 	}
 
@@ -278,13 +266,11 @@ func HTTPFormPost(endpoint string, headers map[string]string, payload map[string
 	logHeaders := make(map[string]string)
 	logHeaders["Content-Type"] = "application/x-www-form-urlencoded"
 
-	if headers != nil {
+	for k, v := range headers {
 
-		for k, v := range headers {
+		req.Header.Set(k, v)
+		logHeaders[k] = v
 
-			req.Header.Set(k, v)
-			logHeaders[k] = v
-		}
 	}
 
 	resp, err := NewNetClient().Do(req)
@@ -315,13 +301,9 @@ func HTTPFormPostWithContext(ctx context.Context, endpoint string, headers map[s
 
 	var stringPayload []string
 
-	if payload != nil {
+	for key, value := range payload {
 
-		for key, value := range payload {
-
-			stringPayload = append(stringPayload, fmt.Sprintf("%s=%v", key, value))
-
-		}
+		stringPayload = append(stringPayload, fmt.Sprintf("%s=%v", key, value))
 
 	}
 
@@ -339,13 +321,11 @@ func HTTPFormPostWithContext(ctx context.Context, endpoint string, headers map[s
 	logHeaders := make(map[string]string)
 	logHeaders["Content-Type"] = "application/x-www-form-urlencoded"
 
-	if headers != nil {
+	for k, v := range headers {
 
-		for k, v := range headers {
+		req.Header.Set(k, v)
+		logHeaders[k] = v
 
-			req.Header.Set(k, v)
-			logHeaders[k] = v
-		}
 	}
 
 	resp, err := NewNetClient().Do(req)

@@ -17,17 +17,18 @@ type VueTable struct {
 }
 
 type Paginator struct {
-	Dialect    string
-	VueTable   VueTable
-	TableName  string
-	PrimaryKey string
-	Fields     []string
-	Joins      []string
-	GroupBy    []string
-	OrWhere    []string
-	Having     []string
-	Params     []interface{}
-	Results    func(row *sql.Rows) []interface{}
+	Dialect         string
+	VueTable        VueTable
+	TableName       string
+	PrimaryKey      string
+	Fields          []string
+	Joins           []string
+	GroupBy         []string
+	OrWhere         []string
+	Having          []string
+	Params          []interface{}
+	Results         func(row *sql.Rows) []interface{}
+	SortableColumns []string
 }
 
 type Pagination struct {

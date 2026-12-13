@@ -30,17 +30,6 @@ import (
 
 const defaultS3Region = "fsn1"
 
-// supportedS3ACLs is the set of canned ACLs accepted for S3_ACL.
-var supportedS3ACLs = map[string]bool{
-	string(types.ObjectCannedACLPrivate):                true,
-	string(types.ObjectCannedACLPublicRead):             true,
-	string(types.ObjectCannedACLPublicReadWrite):        true,
-	string(types.ObjectCannedACLAuthenticatedRead):      true,
-	string(types.ObjectCannedACLAwsExecRead):            true,
-	string(types.ObjectCannedACLBucketOwnerRead):        true,
-	string(types.ObjectCannedACLBucketOwnerFullControl): true,
-}
-
 // s3Config holds the resolved storage settings read from the environment.
 type s3Config struct {
 	accessKey string
@@ -52,8 +41,20 @@ type s3Config struct {
 	acl       string
 }
 
+// supportedS3ACLs is the set of canned ACLs accepted for S3_ACL.
+var supportedS3ACLs = map[string]bool{
+	string(types.ObjectCannedACLPrivate):                true,
+	string(types.ObjectCannedACLPublicRead):             true,
+	string(types.ObjectCannedACLPublicReadWrite):        true,
+	string(types.ObjectCannedACLAuthenticatedRead):      true,
+	string(types.ObjectCannedACLAwsExecRead):            true,
+	string(types.ObjectCannedACLBucketOwnerRead):        true,
+	string(types.ObjectCannedACLBucketOwnerFullControl): true,
+}
+
 // loadS3Config reads and validates the S3 settings from the environment.
 func loadS3Config() (s3Config, error) {
+
 	cfg := s3Config{
 		accessKey: os.Getenv("S3_BUCKET_ACCESS_KEY"),
 		secretKey: os.Getenv("S3_BUCKET_SECRET_KEY"),
@@ -89,6 +90,7 @@ func loadS3Config() (s3Config, error) {
 
 // newS3Client builds an S3 client for the given configuration.
 func newS3Client(ctx context.Context, cfg s3Config) (*s3.Client, error) {
+
 	awsCfg, err := awsconfig.LoadDefaultConfig(ctx,
 		awsconfig.WithRegion(cfg.region),
 		awsconfig.WithCredentialsProvider(
@@ -114,6 +116,7 @@ func newS3Client(ctx context.Context, cfg s3Config) (*s3.Client, error) {
 // UploadToS3 uploads data to S3-compatible object storage at remotePath, makes it
 // publicly readable, and returns its public URL.
 func UploadToS3(ctx context.Context, data []byte, remotePath string) (string, error) {
+
 	cfg, err := loadS3Config()
 	if err != nil {
 		return "", err
@@ -146,28 +149,9 @@ func UploadToS3(ctx context.Context, data []byte, remotePath string) (string, er
 	return fmt.Sprintf("%s/%s/%s", strings.TrimRight(cfg.publicURL, "/"), cfg.bucket, escapeObjectPath(remotePath)), nil
 }
 
-// escapeObjectPath URL-escapes each segment of an object key while preserving
-// the '/' separators, so the returned link points at the uploaded key.
-// Period-only segments ("." and "..") are percent-encoded so URL clients and
-// proxies cannot normalize them away and resolve to a different object.
-func escapeObjectPath(key string) string {
-	segments := strings.Split(key, "/")
-	for i, s := range segments {
-		switch s {
-		case ".":
-			segments[i] = "%2E"
-		case "..":
-			segments[i] = "%2E%2E"
-		default:
-			segments[i] = url.PathEscape(s)
-		}
-	}
-
-	return strings.Join(segments, "/")
-}
-
 // DeleteFromS3 removes the object at remotePath from S3-compatible object storage.
 func DeleteFromS3(ctx context.Context, remotePath string) error {
+
 	cfg, err := loadS3Config()
 	if err != nil {
 		return err
@@ -184,4 +168,25 @@ func DeleteFromS3(ctx context.Context, remotePath string) error {
 	})
 
 	return err
+}
+
+// escapeObjectPath URL-escapes each segment of an object key while preserving
+// the '/' separators, so the returned link points at the uploaded key.
+// Period-only segments ("." and "..") are percent-encoded so URL clients and
+// proxies cannot normalize them away and resolve to a different object.
+func escapeObjectPath(key string) string {
+
+	segments := strings.Split(key, "/")
+	for i, s := range segments {
+		switch s {
+		case ".":
+			segments[i] = "%2E"
+		case "..":
+			segments[i] = "%2E%2E"
+		default:
+			segments[i] = url.PathEscape(s)
+		}
+	}
+
+	return strings.Join(segments, "/")
 }
