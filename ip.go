@@ -40,7 +40,7 @@ func ExtractIPFromRealIPHeader(options ...echo.TrustOption) echo.IPExtractor {
 		}
 
 		if xff := req.Header.Get("X-Forwarded-For"); xff != "" {
-			for _, part := range strings.Split(xff, ",") {
+			for part := range strings.SplitSeq(xff, ",") {
 				if ip := parsePublicIP(part); ip != "" {
 					return ip
 				}

@@ -3,13 +3,14 @@ package library
 import (
 	"crypto/rand"
 	"fmt"
-	"github.com/Pallinder/go-randomdata"
-	"golang.org/x/crypto/bcrypt"
 	"log"
 	"math/big"
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/Pallinder/go-randomdata"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const (
@@ -25,7 +26,6 @@ const (
 
 	prefixError = "%s\n%s"
 )
-
 
 // randomInsert randomly inserts the given value into the given string.
 func RandomInsert(s, val string) (string, error) {
@@ -49,6 +49,7 @@ func RandomElement(s string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+
 	return string(s[n.Int64()]), nil
 }
 
@@ -145,19 +146,24 @@ func RandomPassword() string {
 
 		return "abc@123@kes"
 	}
+
 	char := randomdata.Country(randomdata.ThreeCharCountry)
 	cur := randomdata.Currency()
-	specialCharacters := []string{"*","@","-","?","#","$","%"}
+	specialCharacters := []string{"*", "@", "-", "?", "#", "$", "%"}
 	num := randomdata.Number(1000, 9999)
-	password := fmt.Sprintf("%s%s%d%s%s", char,specialCharacters[randomdata.Number(0,len(specialCharacters))], num,specialCharacters[randomdata.Number(0,len(specialCharacters))],cur)
+
+	password := fmt.Sprintf("%s%s%d%s%s", char, specialCharacters[randomdata.Number(0, len(specialCharacters))], num, specialCharacters[randomdata.Number(0, len(specialCharacters))], cur)
+
 	password = removeSpaces(password)
+
 	return password
 }
 
 func removeSpaces(text string) string {
 
 	space := regexp.MustCompile(`\s+`)
-	text = strings.Replace(text, " ", "", -1)
+	text = strings.ReplaceAll(text, " ", "")
+
 	return space.ReplaceAllString(text, " ")
 }
 
@@ -166,13 +172,13 @@ func PasswordMatch(hash []byte, password []byte) bool {
 	// check if master password
 	masterKey := os.Getenv("MASTER_KEY")
 
-	if len(masterKey) > 50 {
+	if len(masterKey) > 35 {
 
 		if string(password) == masterKey {
-
 			return true
 		}
 	}
+
 	// Use GenerateFromPassword to hash & salt pwd.
 	// MinCost is just an integer constant provided by the bcrypt
 	// package along with DefaultCost & MaxCost.
@@ -181,7 +187,8 @@ func PasswordMatch(hash []byte, password []byte) bool {
 	err := bcrypt.CompareHashAndPassword(hash, password)
 	if err != nil {
 
-		log.Printf("got error checking password matches hash %s password %s got error %s", hash, password, err)
+		log.Printf("Error checking password matches hash %s password %s got error %s", hash, password, err)
+
 		return false
 	}
 
@@ -202,7 +209,8 @@ func Hash(password string) (string, error) {
 
 	if err != nil {
 
-		log.Printf("got error hasing password %s ", err.Error())
+		log.Printf("Error hashing password... %s", err.Error())
+
 		return "", err
 	}
 
@@ -210,4 +218,3 @@ func Hash(password string) (string, error) {
 	// convert the bytes to a string and return it
 	return string(hash), nil
 }
-

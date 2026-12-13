@@ -23,6 +23,7 @@ func objectStorageProvider() string {
 // when that variable is "s3", and to UploadToGCPWithContext otherwise, so
 // callers need no provider-specific branching of their own.
 func Upload(ctx context.Context, data []byte, remotePath string) (string, error) {
+
 	if objectStorageProvider() == objectStorageProviderS3 {
 		return UploadToS3(ctx, data, remotePath)
 	}
@@ -33,6 +34,7 @@ func Upload(ctx context.Context, data []byte, remotePath string) (string, error)
 // Delete removes the object at remotePath from the provider named by
 // OBJECT_STORAGE_PROVIDER, mirroring the routing Upload performs.
 func Delete(ctx context.Context, remotePath string) error {
+
 	if objectStorageProvider() == objectStorageProviderS3 {
 		return DeleteFromS3(ctx, remotePath)
 	}

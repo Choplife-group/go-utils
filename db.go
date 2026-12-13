@@ -1467,7 +1467,6 @@ func (a *Db) removeValidParameters() {
 	a.Params = par
 }
 
-
 func (a *Db) buildBulkInsertQuery(tableName string, rows []map[string]interface{}) (string, []interface{}, error) {
 
 	if len(rows) == 0 {

@@ -1,10 +1,11 @@
 package library
 
 import (
-	"github.com/sendgrid/sendgrid-go"
-	"github.com/sendgrid/sendgrid-go/helpers/mail"
 	"log"
 	"os"
+
+	"github.com/sendgrid/sendgrid-go"
+	"github.com/sendgrid/sendgrid-go/helpers/mail"
 )
 
 type Mailer struct {
@@ -13,7 +14,7 @@ type Mailer struct {
 	body    string
 }
 
-//NewEmailRequest instanciates mailer object
+// NewEmailRequest instantiates mailer object
 func NewEmailRequest(to []string, subject, message string) *Mailer {
 	return &Mailer{
 		to:      to,
@@ -22,7 +23,7 @@ func NewEmailRequest(to []string, subject, message string) *Mailer {
 	}
 }
 
-//Send sends a new email
+// Send sends a new email
 func (r *Mailer) Send() error {
 
 	from := mail.NewEmail(os.Getenv("EMAIL_FROM_NAME"), os.Getenv("EMAIL_FROM_EMAIL"))
@@ -33,7 +34,8 @@ func (r *Mailer) Send() error {
 	message := mail.NewSingleEmail(from, subject, to, r.body, r.body)
 	client := sendgrid.NewSendClient(os.Getenv("SENDGRID_API_KEY"))
 	resp, _ := client.Send(message)
-	log.Printf("response sending email status %d body %s",resp.StatusCode, resp.Body)
-	return nil
 
+	log.Printf("response sending email status %d body %s", resp.StatusCode, resp.Body)
+
+	return nil
 }

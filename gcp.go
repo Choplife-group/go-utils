@@ -18,23 +18,17 @@ import (
 //	GCLOUD_BUCKET                    (required) bucket name
 //	GCLOUD_STORAGE_CREDENTIALS_PATH  (required) path to the service-account JSON
 
-// newGCSClient builds a Google Cloud Storage client using the credentials file
-// referenced by GCLOUD_STORAGE_CREDENTIALS_PATH.
-func newGCSClient(ctx context.Context) (*storage.Client, error) {
-	credentialsPath := os.Getenv("GCLOUD_STORAGE_CREDENTIALS_PATH")
-
-	return storage.NewClient(ctx, option.WithCredentialsFile(credentialsPath))
-}
-
 // UploadToGCPWithContext uploads data to the GCLOUD_BUCKET bucket at remotePath,
 // makes it publicly readable, and returns its public URL.
 func UploadToGCPWithContext(ctx context.Context, data []byte, remotePath string) (string, error) {
+
 	remoteBucket := os.Getenv("GCLOUD_BUCKET")
 
 	client, err := newGCSClient(ctx)
 	if err != nil {
 		return "", err
 	}
+
 	defer client.Close()
 
 	// Write straight to the object; a missing/unreachable bucket surfaces on
@@ -63,26 +57,38 @@ func UploadToGCPWithContext(ctx context.Context, data []byte, remotePath string)
 	return fmt.Sprintf("https://storage.googleapis.com/%s/%s", remoteBucket, escapeObjectPath(remotePath)), nil
 }
 
-// isUniformBucketLevelAccessErr reports whether err is the 400 GCS returns when
-// an object ACL is set on a bucket that has uniform bucket-level access enabled.
-func isUniformBucketLevelAccessErr(err error) bool {
-	var apiErr *googleapi.Error
-	if !errors.As(err, &apiErr) || apiErr.Code != http.StatusBadRequest {
-		return false
-	}
-
-	return strings.Contains(strings.ToLower(apiErr.Message), "uniform bucket-level access")
-}
-
 // DeleteFromGCP removes the object at remotePath from the GCLOUD_BUCKET bucket.
 func DeleteFromGCP(ctx context.Context, remotePath string) error {
+
 	remoteBucket := os.Getenv("GCLOUD_BUCKET")
 
 	client, err := newGCSClient(ctx)
 	if err != nil {
 		return err
 	}
+
 	defer client.Close()
 
 	return client.Bucket(remoteBucket).Object(remotePath).Delete(ctx)
+}
+
+// newGCSClient builds a Google Cloud Storage client using the credentials file
+// referenced by GCLOUD_STORAGE_CREDENTIALS_PATH.
+func newGCSClient(ctx context.Context) (*storage.Client, error) {
+	credentialsPath := os.Getenv("GCLOUD_STORAGE_CREDENTIALS_PATH")
+
+	return storage.NewClient(ctx, option.WithCredentialsFile(credentialsPath))
+}
+
+// isUniformBucketLevelAccessErr reports whether err is the 400 GCS returns when
+// an object ACL is set on a bucket that has uniform bucket-level access enabled.
+func isUniformBucketLevelAccessErr(err error) bool {
+
+	var apiErr *googleapi.Error
+
+	if !errors.As(err, &apiErr) || apiErr.Code != http.StatusBadRequest {
+		return false
+	}
+
+	return strings.Contains(strings.ToLower(apiErr.Message), "uniform bucket-level access")
 }
